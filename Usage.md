@@ -93,3 +93,5 @@ silo version                                              # client and server, s
 ```
 
 `index rebuild` regenerates an index from the database alone — the repair path after restoring a bucket from backup or a crash mid-publish.
+
+See [[Maintenance]] for `silo prune` and the background jobs that run session cleanup, audit-log retention, and scheduled pruning.

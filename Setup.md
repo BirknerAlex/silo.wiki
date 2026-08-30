@@ -155,6 +155,14 @@ metrics:
   enabled: true
   require_auth: false
 
+prune:
+  enabled: false
+
+jobs:
+  session_cleanup: "0 */5 * * * *"
+  audit_prune: "0 0 * * * *"
+  package_prune: "0 0 3 * * *"
+
 oidc:
   issuer: "https://id.example.com"
   client_id: "silo"
@@ -176,7 +184,7 @@ signing:
     passphrase: "${SILO_PACMAN_GPG_PASSPHRASE}"
 ```
 
-`signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. See [[Usage]] for what each signing block enables client-side.
+`signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. See [[Usage]] for what each signing block enables client-side. `prune` and `jobs` configure retention-based package deletion and the schedule of silo's other background housekeeping — see [[Maintenance]].
 
 ## Next
 

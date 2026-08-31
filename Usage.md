@@ -1,6 +1,6 @@
 # Usage
 
-Silo authenticates every request with **one kind of credential**: a database-backed token. It reaches the server through two envelopes because clients can't agree on one — gRPC and npm send `Authorization: Bearer`, while dnf and apk can only do HTTP Basic (token in the password field, username ignored). pacman can't send credentials at all — see [[Usage-Pacman]].
+Silo authenticates every request with **one kind of credential**: a database-backed token. It reaches the server through two envelopes because clients can't agree on one — gRPC and npm send `Authorization: Bearer`, while dnf, apk and apt can only do HTTP Basic (token in the password field, username ignored). pacman can't send credentials at all — see [[Usage-Pacman]].
 
 Per-format client configuration:
 
@@ -8,6 +8,7 @@ Per-format client configuration:
 - [[Usage-APK]] — Alpine `apk`
 - [[Usage-npm]] — `npm`/`yarn`
 - [[Usage-Pacman]] — Arch Linux `pacman`
+- [[Usage-Deb]] — Debian/Ubuntu `apt`
 
 See [[Contributing]] to build and run silo itself locally.
 

@@ -66,7 +66,7 @@ Secrets can stay out of `values.yaml` entirely — the server expands `${VAR}` a
 
 ### Ingress
 
-One Ingress covers both the CLI's gRPC calls and the dnf/apk/npm/pacman HTTP surface — they share a Service port, and silo tells them apart itself by path and by per-connection protocol detection. The only requirement on the ingress controller is that it speaks real HTTP/2 to the backend instead of downgrading to HTTP/1.1. Disabled by default.
+One Ingress covers both the CLI's gRPC calls and the dnf/apk/npm/pacman/apt HTTP surface — they share a Service port, and silo tells them apart itself by path and by per-connection protocol detection. The only requirement on the ingress controller is that it speaks real HTTP/2 to the backend instead of downgrading to HTTP/1.1. Disabled by default.
 
 ```yaml
 ingress:
@@ -86,7 +86,7 @@ ingress:
 
 **Traefik** is recommended — the `h2c` annotation above tells it to dial the backend over cleartext HTTP/2, and it forwards whatever it gets without caring whether it's gRPC or plain HTTP.
 
-**nginx** can do the same, but only through plain `proxy_pass` with `proxy_http_version 2`, supported by nginx open source only since **1.29.4** (December 2025). Earlier versions can reach a backend over HTTP/2 only through the gRPC-specific `grpc_pass` module, which can't carry dnf/apk/npm/pacman traffic. If your ingress-nginx build doesn't expose `proxy_http_version 2` through a plain annotation, force it with a snippet:
+**nginx** can do the same, but only through plain `proxy_pass` with `proxy_http_version 2`, supported by nginx open source only since **1.29.4** (December 2025). Earlier versions can reach a backend over HTTP/2 only through the gRPC-specific `grpc_pass` module, which can't carry dnf/apk/npm/pacman/apt traffic. If your ingress-nginx build doesn't expose `proxy_http_version 2` through a plain annotation, force it with a snippet:
 
 ```yaml
 annotations:
@@ -184,7 +184,7 @@ signing:
     passphrase: "${SILO_PACMAN_GPG_PASSPHRASE}"
 ```
 
-`signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. See [[Usage]] for what each signing block enables client-side. `prune` and `jobs` configure retention-based package deletion and the schedule of silo's other background housekeeping — see [[Maintenance]].
+`signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. There is no `signing.deb` block — apt trusts the same `signing.gpg` key RPM does, rather than a fifth key slot. See [[Usage]] for what each signing block enables client-side. `prune` and `jobs` configure retention-based package deletion and the schedule of silo's other background housekeeping — see [[Maintenance]].
 
 ## Next
 

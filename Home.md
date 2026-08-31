@@ -1,6 +1,6 @@
 # Silo
 
-Self-hosted package registry for **RPM**, **Alpine APK**, **npm**, and **pacman** (Arch Linux). Publish over gRPC; `dnf`, `apk`, `npm` and `pacman` consume the results as real repositories over plain HTTP. Packages live in S3-compatible object storage, everything else lives in Postgres.
+Self-hosted package registry for **RPM**, **Alpine APK**, **npm**, **pacman** (Arch Linux), and **Debian** (`apt`). Publish over gRPC; `dnf`, `apk`, `npm`, `pacman` and `apt` consume the results as real repositories over plain HTTP. Packages live in S3-compatible object storage, everything else lives in Postgres.
 
 ## Pages
 
@@ -11,5 +11,6 @@ Self-hosted package registry for **RPM**, **Alpine APK**, **npm**, and **pacman*
   - [[Usage-APK]]
   - [[Usage-npm]]
   - [[Usage-Pacman]]
+  - [[Usage-Deb]]
 - [[Maintenance]] — background jobs and retention-based package pruning
 - [[Contributing]] — building and running silo locally, the dev container, and the checks CI runs

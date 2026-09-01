@@ -5,6 +5,7 @@ Self-hosted package registry for **RPM**, **Alpine APK**, **npm**, **pacman** (A
 ## Pages
 
 - [[Introduction]] — what silo is, why it exists, and how it's built
+- [[Installation]] — installing the `silo` CLI itself: deb/rpm/apk/pacman, Homebrew, or the GitHub release
 - [[Setup]] — running silo with Docker Compose or Helm
 - [[Usage]] — tokens, repo modes, and links to the per-format client guides
   - [[Usage-RPM]]

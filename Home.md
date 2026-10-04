@@ -13,5 +13,6 @@ Self-hosted package registry for **RPM**, **Alpine APK**, **npm**, **pacman** (A
   - [[Usage-npm]]
   - [[Usage-Pacman]]
   - [[Usage-Deb]]
+  - [[Usage-Flatpak]]
 - [[Maintenance]] — background jobs and retention-based package pruning
 - [[Contributing]] — building and running silo locally, the dev container, and the checks CI runs

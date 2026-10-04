@@ -70,7 +70,7 @@ ci/e2e.sh            # ~5 minutes; needs docker
 KEEP=1 ci/e2e.sh      # leave the stack up afterwards
 ```
 
-This is the only suite that tests silo against software it doesn't control. It builds a package per format with that ecosystem's own tooling (`rpmbuild`, `abuild`, `npm pack`, `makepkg`, `dpkg-deb`), publishes all five to a real silo backed by a real Postgres and a real SeaweedFS, and installs them with real `dnf`, `apk`, `npm`, `pacman` and `apt` in their own distro containers, with signing on throughout. Anything touching the HTTP surface, the index formats, or signing needs this run, not just `cargo test`.
+This is the only suite that tests silo against software it doesn't control. It builds a package per format with that ecosystem's own tooling (`rpmbuild`, `abuild`, `npm pack`, `makepkg`, `dpkg-deb`, `flatpak build-export`), publishes all six to a real silo backed by a real Postgres and a real SeaweedFS, and installs them with real `dnf`, `apk`, `npm`, `pacman`, `apt` and `flatpak` in their own distro containers, with signing on throughout. For Flatpak that includes a real app fetched live from Flathub and republished through silo; `E2E_SKIP_FLATHUB=1` leaves that out where there is no network. Anything touching the HTTP surface, the index formats, or signing needs this run, not just `cargo test`.
 
 ## Checks before pushing
 

@@ -9,6 +9,7 @@ Per-format client configuration:
 - [[Usage-npm]] — `npm`/`yarn`
 - [[Usage-Pacman]] — Arch Linux `pacman`
 - [[Usage-Deb]] — Debian/Ubuntu `apt`
+- [[Usage-Flatpak]] — `flatpak`
 
 See [[Contributing]] to build and run silo itself locally.
 

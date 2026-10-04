@@ -184,7 +184,7 @@ signing:
     passphrase: "${SILO_PACMAN_GPG_PASSPHRASE}"
 ```
 
-`signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. There is no `signing.deb` block — apt trusts the same `signing.gpg` key RPM does, rather than a fifth key slot. See [[Usage]] for what each signing block enables client-side. `prune` and `jobs` configure retention-based package deletion and the schedule of silo's other background housekeeping — see [[Maintenance]].
+`signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. There is no `signing.deb` or `signing.flatpak` block — apt and Flatpak trust the same `signing.gpg` key RPM does, rather than further key slots. See [[Usage]] for what each signing block enables client-side. `prune` and `jobs` configure retention-based package deletion and the schedule of silo's other background housekeeping — see [[Maintenance]].
 
 ## Next
 

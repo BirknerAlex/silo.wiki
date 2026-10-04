@@ -11,7 +11,7 @@ GitLab's native RPM registry needs a paid tier. Pulp is heavier than this needs.
 ```
 crates/
   silo-proto   generated tonic/prost code from proto/silo/v1
-  silo-pkg     the format seam: rpm | apk | npm | pacman | deb parsing, layout, index rendering
+  silo-pkg     the format seam: rpm | apk | npm | pacman | deb | flatpak parsing, layout, index rendering
   silo-db      Postgres: package index, tokens, users, audit log, advisory locks
   silo-core    config, object storage, publish orchestration, signing, OIDC
   silo-server  gRPC (publish/read/auth/admin) + HTTP (package-manager-facing)
@@ -29,12 +29,15 @@ Adding a format means adding one `impl Format` and one enum variant. Nothing els
 | pacman | `{repo}/{ch}/pacman/{arch}/{file}` | one architecture |
 | npm | `{repo}/{ch}/npm/{name}/-/{file}` | one package name |
 | deb | `{repo}/{ch}/pool/{file}` | the whole channel |
+| flatpak | `{repo}/{ch}/ostree/refs/heads/{ref}` | the whole channel |
 
 The **index group** is what makes those the same shape: a publish invalidates exactly one group, and a group is the unit that gets locked. Two apk architectures, two pacman architectures, or two npm packages publish concurrently without ever contending.
 
 apk and pacman share one wrinkle: an architecture-independent package (`noarch` for apk, `any` for pacman) belongs in *every* architecture's index, because neither client ever fetches anywhere but its own. That group is one other groups read from, and publishing into it rewrites them all — the one case where a single publish touches more than one index.
 
 deb has an architecture-independent package too (`Architecture: all`), folded into every concrete architecture's `Packages` file the same way — but deb's index group is the whole channel, not one architecture, because apt's `Release` file enumerates every architecture's `Packages*` at once. Rendering it from only one architecture's rows would mean reading sibling architectures' already-written index objects back out of storage, which would make the index no longer a pure function of the database. See [[Usage-Deb]] for what that costs an `all`-only repo.
+
+flatpak is the format whose package is not one file. A channel is an OSTree remote: content-addressed objects in object storage, one ref per row, and a `summary` that lists every ref. Objects are written before the channel's lock is taken, since they are named by their checksum and independent of every other publish; the ref and the `summary` are written under it. Like deb, the index group is the whole channel, because `summary` lists every ref. See [[Usage-Flatpak]].
 
 **Every index is a pure function of the database.** Whatever a format's index needs beyond the common columns — APKINDEX records, an npm `package.json`, the dependencies and file lists `primary.xml` carries — is extracted once at publish and stored on the row, so regenerating an index never reads a package back out of object storage. A publish is a constant number of object-storage operations, not one per package already in the repo.
 

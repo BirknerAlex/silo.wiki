@@ -14,9 +14,12 @@ crates/
   silo-pkg     the format seam: rpm | apk | npm | pacman | deb | flatpak parsing, layout, index rendering
   silo-db      Postgres: package index, tokens, users, audit log, advisory locks
   silo-core    config, object storage, publish orchestration, signing, OIDC
-  silo-server  gRPC (publish/read/auth/admin) + HTTP (package-manager-facing)
+  silo-server  gRPC (publish/read/auth/admin) + HTTP (package-manager-facing) + the admin console
   silo-cli     `silo` — publishing and administration; never touches S3 or keys
+ui/            the admin console (React, PatternFly), embedded in silo-server at build time
 ```
+
+The admin console at `/admin` is a browser client of the same admin API the CLI uses. It calls the gRPC service implementations through a JSON gateway under `/admin/api`, so it can do nothing a token cannot.
 
 ### The format seam
 
@@ -57,7 +60,7 @@ Index regeneration reads rows, never a bucket listing, so a publish never has to
 
 ## Out of scope
 
-Web UI; retention and dedup policies; mirroring or upstream proxying; per-package ACLs finer than repo scope.
+Retention and dedup policies; mirroring or upstream proxying; per-package ACLs finer than repo scope.
 
 ## Next
 

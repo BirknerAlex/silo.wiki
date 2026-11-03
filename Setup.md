@@ -155,6 +155,9 @@ metrics:
   enabled: true
   require_auth: false
 
+admin_ui:
+  enabled: true                       # the web admin console at /admin
+
 prune:
   enabled: false
 
@@ -183,6 +186,8 @@ signing:
     key_path: "/etc/silo/pacman-key.asc"
     passphrase: "${SILO_PACMAN_GPG_PASSPHRASE}"
 ```
+
+`admin_ui.enabled` serves the web admin console at `/admin` on the same port as everything else. It signs in with a password, an API token, or the OIDC device flow, and can do nothing the credential it signs in with cannot. Set it to `false` (Helm: `config.adminUi.enabled=false`) and neither the console's pages nor its API under `/admin/api` are served. The repo name `admin` is reserved either way, so no new repo can be created with it; one that already exists keeps working through the CLI and the API.
 
 `signing.*` is optional and independent per format; omit any of them to publish unsigned in that format. There is no `signing.deb` or `signing.flatpak` block — apt and Flatpak trust the same `signing.gpg` key RPM does, rather than further key slots. See [[Usage]] for what each signing block enables client-side. `prune` and `jobs` configure retention-based package deletion and the schedule of silo's other background housekeeping — see [[Maintenance]].
 

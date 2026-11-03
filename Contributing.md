@@ -2,18 +2,19 @@
 
 ## Dev container (recommended)
 
-Open the repo in VS Code and "Reopen in Container", or run `devcontainer up --workspace-folder .`.
+Open the repo in VS Code and "Reopen in Container", open it in Zed as a dev container, or run `devcontainer up --workspace-folder .`.
 
 The devcontainer (`.devcontainer/`) gives you a Rust toolchain plus sibling `postgres` and `seaweedfs` services — the same shape as a real deployment — with the bucket already created. Ports are auto-forwarded to the host:
 
 | port | service |
 |---|---|
-| 8080 | silo (gRPC + HTTP) |
+| 8080 | silo (gRPC + HTTP, admin console at `/admin`) |
+| 5173 | admin console dev server (`npm run dev` in `ui/`) |
 | 5432 | postgres |
 | 8333 | seaweedfs S3 API |
 | 8888 | seaweedfs filer web UI (browse the bucket under `/buckets/silo`) |
 
-`remoteEnv` sets `SILO_TEST_DATABASE_URL`, `SILO_SERVER`, and `SILO_CLIENT_CONFIG` for every terminal the editor opens, so integration tests run against the sibling Postgres rather than skipping.
+`remoteEnv` sets `SILO_TEST_DATABASE_URL`, `SILO_SERVER`, `SILO_CLIENT_CONFIG` and `SILO_DEV_HOST` for every terminal the editor opens, so integration tests run against the sibling Postgres rather than skipping, and the admin console dev server listens on all interfaces where the forwarded port reaches it.
 
 The container's `postCreateCommand` (`.devcontainer/setup.sh`) installs `protoc` and `jq`, adds the `rustfmt`/`clippy` components, warms the build cache, and writes a ready-to-use `.devcontainer/config.yaml` (gitignored) pointed at the sibling services. The cargo registry and `target/` live in named volumes, so a container rebuild isn't a cold build.
 
@@ -36,6 +37,28 @@ In another terminal:
 cargo run -p silo-cli -- login --username admin
 cargo run -p silo-cli -- version
 ```
+
+### The admin console
+
+`silo-server`'s `build.rs` embeds `ui/dist` at compile time. Without it the server serves a placeholder at `/admin`, so build the console before `cargo run` to get the real one:
+
+```sh
+(cd ui && npm ci && npm run build)
+```
+
+For work on the console itself, run the Vite dev server beside a running silo-server. It serves hot-reloading pages at `http://localhost:5173/admin/` and proxies `/admin/api` to the server on `:8080` (`SILO_DEV_SERVER` overrides that):
+
+```sh
+(cd ui && npm ci && npm run dev)
+```
+
+The port is fixed at 5173, and the dev server refuses to start if it is taken rather than moving to another port that nothing forwards. It binds to `SILO_DEV_HOST`, which defaults to `localhost` and which the dev container sets to `0.0.0.0`.
+
+`ui/node_modules` holds platform-specific binaries, so a tree installed in the dev container does not run on the host, and the reverse.
+
+### Zed
+
+`.zed/tasks.json` carries tasks for the server, the console (build and dev server), `silo login`, and the checks below; run them with `task: spawn`. `.zed/settings.json` gives rust-analyzer the `test-util` features, the same as the VS Code settings in `devcontainer.json`.
 
 ## Without a dev container
 

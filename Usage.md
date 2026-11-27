@@ -39,6 +39,8 @@ silo login              # prompts, saves a session token to ~/.config/silo
 silo whoami
 ```
 
+An admin grants or revokes the admin role on an existing user with `silo user promote --username alice` and `silo user demote --username alice`, or from the Users page of the admin console. This is how a user provisioned through OIDC becomes an admin after their first sign-in; `oidc.admin_claim` only decides the role when the account is created. A role change ends the user's sessions, so it applies from their next sign-in. API tokens keep the permission they were created with. You cannot demote the account you are signed in as, and the last enabled admin cannot be demoted. Each change is recorded in the audit log as `user.set_admin`.
+
 `silo login` issues a session token carrying the user's own permission level and an expiry. Configure `oidc.issuer` and `oidc.client_id` (see [[Setup]]) to have `silo login` run the device authorization grant against an identity provider instead; users are provisioned on first login and matched by `sub`, falling back to username.
 
 ### CI and other non-interactive callers
